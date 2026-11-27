@@ -1,68 +1,191 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 
 
-interface Task {
-  description: string
-  isDone: boolean
+interface Postac {
+  id: number
+  imie: string
+  rasa: string
+  klasa: string
+  poziom: number
+  opis: string
+  publiczna: boolean
+}
+interface FormData {
+  imie: string
+  rasa: string
+  klasa: string
+  poziom: number
+  opis: string
+  publiczna: boolean
 }
 
 
-function Task({ task, onToggle }: { task: Task; onToggle: () => void; }) {
-  return (
-    <section>
-      <p>{task.description}</p>
-      <input type="checkbox" checked={task.isDone} onChange={onToggle} />
+function Character({id,imie, rasa, klasa, poziom, opis, publiczna}: Postac){
+  return(
+    <section key={id}>
+      <h1>Imię: {imie}</h1>
+      <h3>Rasa: {rasa} | Klasa: {klasa}</h3>
+      <h3>Poziom: {poziom}</h3>
+      <h4>Opis: {opis}</h4>
+      <h4>Publiczna postać: {publiczna==true?"tak":"nie"}</h4>
     </section>
   );
 }
 
 
+function CharacterForm({onSubmit}) {
+
+  const [formData, setFormData] = useState<FormData>({
+    imie: "",
+    rasa: "",
+    klasa: "",
+    poziom: 1,
+    opis: "",
+    publiczna: true,
+  });
+
+
+  
+
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>();
+
+  function validateForm(formData: FormData) {
+    const errors: Partial<Record<keyof FormData, string>> = {};
+
+    let imie = formData.imie;
+    let rasa = formData.rasa;
+    let klasa = formData.klasa;
+    let poziom = formData.poziom;
+    let opis = formData.opis;
+
+
+    if (imie.length <3 || imie.length >20) {
+      errors.imie = "Imię musi mieć od 3 do 20 znaków!";
+    }
+    if (rasa.length == 0) {
+      errors.rasa = "Musisz wybrać rasę!";
+    }
+    if (klasa.length == 0) {
+      errors.klasa = "Musisz wybrać klasę!";
+    }
+    if (poziom<1 || poziom >100) {
+      errors.poziom = "Poziom musi być od 1 do 100!";
+    }
+    if (opis.length > 200) {
+      errors.opis = "Opis może mieć maksymalnie 200 znaków!";
+    }
+
+
+    return errors;
+  }
+
+  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement| HTMLTextAreaElement>){
+    const {name, value} = event.target;
+
+    setFormData(prev => ({
+      ...prev, [name]:value
+    }));
+  }
+
+  function handleSubmit(event: React.SubmitEvent) {
+    event.preventDefault();
+
+    const validationErrors = validateForm(formData);
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      console.error("Formularz ma błedy!");
+      return;
+    }
+
+    const newCharacter: Postac = {
+        id: Date.now(),
+        imie: formData.imie,
+        rasa: formData.rasa,
+        klasa: formData.klasa,
+        poziom: formData.poziom,
+        opis: formData.opis,
+        publiczna: formData.publiczna
+      };
+      setCharacters([...characters!, newCharacter]);
+    console.log("Formularz poprawny!")
+  }
+
+  return (
+    <form action="" onSubmit={handleSubmit}>
+      <label htmlFor="imie">Imię:</label>
+      <input value={formData.imie} onChange={handleChange} type="text" id="imie" placeholder="Imię postaci" />
+      {errors?.imie && (
+  <p className="error">
+    {errors.imie}
+  </p>
+)}
+      <label htmlFor="rasa">Rasa:</label>
+      <select value={formData.rasa} onChange={handleChange} name="rasa" id="rasa">
+        <option value=""></option>
+        <option value="Człowiek">Człowiek</option>
+        <option value="Elf">Elf</option>
+        <option value="Krasnolud">Krasnolud</option>
+        <option value="Ork">Ork</option>
+      </select>
+      {errors?.rasa && (
+  <p className="error">
+    {errors.rasa}
+  </p>
+)}
+      <label htmlFor="klasa">Klasa:</label>
+      <select value={formData.klasa} onChange={handleChange} name="klasa" id="klasa">
+        <option value=""></option>
+        <option value="Wojownik">Wojownik</option>
+        <option value="Mag">Mag</option>
+        <option value="Łucznik">Łucznik</option>
+      </select>
+      {errors?.klasa && (
+  <p className="error">
+    {errors.klasa}
+  </p>
+)}
+      <label htmlFor="poziom">Poziom:</label>
+      <input value={formData.poziom} onChange={handleChange} type="number" name="poziom" id="poziom" />
+      {errors?.poziom && (
+  <p className="error">
+    {errors.poziom}
+  </p>
+)}
+      <label htmlFor="opis">Opis:</label>
+      <textarea value={formData.opis} onChange={handleChange} name="opis" id="opis">
+
+      </textarea>
+      {errors?.opis && (
+  <p className="error">
+    {errors.opis}
+  </p>
+)}
+      <label  htmlFor="publiczna">Postać publiczna:</label>
+      <input checked={formData.publiczna} onChange={handleChange} type="checkbox" name="publiczna" id="publiczna"/>
+      <button type="submit">Utwórz postać</button>
+    </form>
+  );
+}
+
+
+
 
 function App() {
 
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [SingleTask, setTask] = useState<String>("");
-  const undoneCount = tasks.filter(t => !t.isDone).length;
+  const [characters, setCharacters] = useState<Postac[]>();
 
-  function addTask() {
-    var trimDes = SingleTask.trim();
-    if (trimDes) {
-      const newTask: Task = {
-        description: trimDes.trim(),
-        isDone: false,
-      };
-      setTasks([...tasks, newTask]);
-      console.log(tasks);
-    }
+  function createCharacter(){
+
   }
-
-
-  function toggleTask(index: number) {
-    setTasks(
-      tasks.map((t, i) => (i === index ? { ...t, isDone: !t.isDone } : t))
-    );
-  }
-
 
   return (
     <main>
-      <section>
-        <input type="text" onChange={(e) => {
-          setTask(e.target.value);
-        }} />
-        <button onClick={() => addTask()}>+</button>
-      </section>
-      <section>
-        <ul>
-          {tasks.map((t, i) => (
-            <Task task={t} onToggle={() => toggleTask(i)} />
-          ))}
-        </ul>
-        <p>Number of undone tasks: </p>
-        <p>{undoneCount}</p>
-      </section>
-
+      <CharacterForm onSubmit={createCharacter}></CharacterForm>
+      {characters && characters.map(c=>
+        <Character {...c}></Character>
+)}
     </main>
   );
 }
