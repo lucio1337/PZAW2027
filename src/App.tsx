@@ -20,21 +20,26 @@ interface FormData {
   publiczna: boolean
 }
 
+interface CharacterFormProps {
+  onSubmit: (character: Postac) => void;
+}
 
-function Character({id,imie, rasa, klasa, poziom, opis, publiczna}: Postac){
-  return(
+
+
+function Character({ id, imie, rasa, klasa, poziom, opis, publiczna }: Postac) {
+  return (
     <section key={id}>
       <h1>Imię: {imie}</h1>
       <h3>Rasa: {rasa} | Klasa: {klasa}</h3>
       <h3>Poziom: {poziom}</h3>
       <h4>Opis: {opis}</h4>
-      <h4>Publiczna postać: {publiczna==true?"tak":"nie"}</h4>
+      <h4>Publiczna postać: {publiczna == true ? "tak" : "nie"}</h4>
     </section>
   );
 }
 
 
-function CharacterForm({onSubmit}) {
+function CharacterForm({ onSubmit }: CharacterFormProps) {
 
   const [formData, setFormData] = useState<FormData>({
     imie: "",
@@ -46,9 +51,11 @@ function CharacterForm({onSubmit}) {
   });
 
 
-  
+
+
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>();
+  const iloscZnakow = formData.opis.length;
 
   function validateForm(formData: FormData) {
     const errors: Partial<Record<keyof FormData, string>> = {};
@@ -60,7 +67,7 @@ function CharacterForm({onSubmit}) {
     let opis = formData.opis;
 
 
-    if (imie.length <3 || imie.length >20) {
+    if (imie.length < 3 || imie.length > 20) {
       errors.imie = "Imię musi mieć od 3 do 20 znaków!";
     }
     if (rasa.length == 0) {
@@ -69,7 +76,7 @@ function CharacterForm({onSubmit}) {
     if (klasa.length == 0) {
       errors.klasa = "Musisz wybrać klasę!";
     }
-    if (poziom<1 || poziom >100) {
+    if (poziom < 1 || poziom > 100) {
       errors.poziom = "Poziom musi być od 1 do 100!";
     }
     if (opis.length > 200) {
@@ -80,11 +87,16 @@ function CharacterForm({onSubmit}) {
     return errors;
   }
 
-  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement| HTMLTextAreaElement>){
-    const {name, value} = event.target;
+  function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    const { name, type, value } = event.target;
+    const checked = (event.target as HTMLInputElement).checked;
 
     setFormData(prev => ({
-      ...prev, [name]:value
+      ...prev,
+      [name]:
+        type === "checkbox" ? checked
+          : type === "number" ? (value === "" ? 0 : Number(value))
+            : value,
     }));
   }
 
@@ -100,27 +112,33 @@ function CharacterForm({onSubmit}) {
     }
 
     const newCharacter: Postac = {
-        id: Date.now(),
-        imie: formData.imie,
-        rasa: formData.rasa,
-        klasa: formData.klasa,
-        poziom: formData.poziom,
-        opis: formData.opis,
-        publiczna: formData.publiczna
-      };
-      setCharacters([...characters!, newCharacter]);
+      id: Date.now(),
+      ...formData,
+    };
+    onSubmit(newCharacter);
     console.log("Formularz poprawny!")
+  }
+
+  function resetForm(){
+    setFormData({
+    imie: "",
+    rasa: "",
+    klasa: "",
+    poziom: 1,
+    opis: "",
+    publiczna: true,
+  });
   }
 
   return (
     <form action="" onSubmit={handleSubmit}>
       <label htmlFor="imie">Imię:</label>
-      <input value={formData.imie} onChange={handleChange} type="text" id="imie" placeholder="Imię postaci" />
+      <input value={formData.imie} onChange={handleChange} type="text" id="imie" name="imie" placeholder="Imię postaci" />
       {errors?.imie && (
-  <p className="error">
-    {errors.imie}
-  </p>
-)}
+        <p className="error">
+          {errors.imie}
+        </p>
+      )}
       <label htmlFor="rasa">Rasa:</label>
       <select value={formData.rasa} onChange={handleChange} name="rasa" id="rasa">
         <option value=""></option>
@@ -130,10 +148,10 @@ function CharacterForm({onSubmit}) {
         <option value="Ork">Ork</option>
       </select>
       {errors?.rasa && (
-  <p className="error">
-    {errors.rasa}
-  </p>
-)}
+        <p className="error">
+          {errors.rasa}
+        </p>
+      )}
       <label htmlFor="klasa">Klasa:</label>
       <select value={formData.klasa} onChange={handleChange} name="klasa" id="klasa">
         <option value=""></option>
@@ -142,29 +160,31 @@ function CharacterForm({onSubmit}) {
         <option value="Łucznik">Łucznik</option>
       </select>
       {errors?.klasa && (
-  <p className="error">
-    {errors.klasa}
-  </p>
-)}
+        <p className="error">
+          {errors.klasa}
+        </p>
+      )}
       <label htmlFor="poziom">Poziom:</label>
       <input value={formData.poziom} onChange={handleChange} type="number" name="poziom" id="poziom" />
       {errors?.poziom && (
-  <p className="error">
-    {errors.poziom}
-  </p>
-)}
+        <p className="error">
+          {errors.poziom}
+        </p>
+      )}
       <label htmlFor="opis">Opis:</label>
       <textarea value={formData.opis} onChange={handleChange} name="opis" id="opis">
 
       </textarea>
+      <p>{iloscZnakow+"/200"}</p>
       {errors?.opis && (
-  <p className="error">
-    {errors.opis}
-  </p>
-)}
-      <label  htmlFor="publiczna">Postać publiczna:</label>
-      <input checked={formData.publiczna} onChange={handleChange} type="checkbox" name="publiczna" id="publiczna"/>
+        <p className="error">
+          {errors.opis}
+        </p>
+      )}
+      <label htmlFor="publiczna">Postać publiczna:</label>
+      <input checked={formData.publiczna} onChange={handleChange} type="checkbox" name="publiczna" id="publiczna" />
       <button type="submit">Utwórz postać</button>
+      <input onClick={resetForm} type="button" value={"Wyczyść pola"}/>
     </form>
   );
 }
@@ -174,18 +194,18 @@ function CharacterForm({onSubmit}) {
 
 function App() {
 
-  const [characters, setCharacters] = useState<Postac[]>();
+  const [characters, setCharacters] = useState<Postac[]>([]);
 
-  function createCharacter(){
-
+  function createCharacter(newCharacter: Postac) {
+    setCharacters(prev => [...prev, newCharacter]);
   }
 
   return (
     <main>
       <CharacterForm onSubmit={createCharacter}></CharacterForm>
-      {characters && characters.map(c=>
+      {characters && characters.map(c =>
         <Character {...c}></Character>
-)}
+      )}
     </main>
   );
 }
