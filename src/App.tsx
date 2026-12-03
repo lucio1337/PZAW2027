@@ -22,11 +22,22 @@ interface FormData {
 
 interface CharacterFormProps {
   onSubmit: (character: Postac) => void;
+  editingCharacter: Postac | null;
+  onEdit: (character: Postac) => void;
+  formData: FormData;
+setFormData: React.Dispatch<React.SetStateAction<FormData>>;
+}
+
+interface CharacterProps extends Postac {
+  onEdit: (character: Postac) => void;
 }
 
 
 
-function Character({ id, imie, rasa, klasa, poziom, opis, publiczna }: Postac) {
+function Character({ id, imie, rasa, klasa, poziom, opis, publiczna, onEdit }: CharacterProps) {
+
+
+  const character = { id, imie, rasa, klasa, poziom, opis, publiczna };
   return (
     <section key={id}>
       <h1>Imię: {imie}</h1>
@@ -34,21 +45,16 @@ function Character({ id, imie, rasa, klasa, poziom, opis, publiczna }: Postac) {
       <h3>Poziom: {poziom}</h3>
       <h4>Opis: {opis}</h4>
       <h4>Publiczna postać: {publiczna == true ? "tak" : "nie"}</h4>
+      <button onClick={() => onEdit(character)}>
+        Edytuj
+      </button>
     </section>
   );
 }
 
 
-function CharacterForm({ onSubmit }: CharacterFormProps) {
+function CharacterForm({ onSubmit, editingCharacter, formData, setFormData }: CharacterFormProps) {
 
-  const [formData, setFormData] = useState<FormData>({
-    imie: "",
-    rasa: "",
-    klasa: "",
-    poziom: 1,
-    opis: "",
-    publiczna: true,
-  });
 
 
 
@@ -56,6 +62,8 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>();
   const iloscZnakow = formData.opis.length;
+
+
 
   function validateForm(formData: FormData) {
     const errors: Partial<Record<keyof FormData, string>> = {};
@@ -117,6 +125,7 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
     };
     onSubmit(newCharacter);
     console.log("Formularz poprawny!")
+    resetForm();
   }
 
   function resetForm(){
@@ -183,7 +192,7 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
       )}
       <label htmlFor="publiczna">Postać publiczna:</label>
       <input checked={formData.publiczna} onChange={handleChange} type="checkbox" name="publiczna" id="publiczna" />
-      <button type="submit">Utwórz postać</button>
+      <button type="submit">{editingCharacter==null ? "Dodaj postać" : "Edytuj postać"}</button>
       <input onClick={resetForm} type="button" value={"Wyczyść pola"}/>
     </form>
   );
@@ -195,16 +204,44 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
 function App() {
 
   const [characters, setCharacters] = useState<Postac[]>([]);
+  const [editingCharacter, setEditingCharacter] = useState<Postac | null>(null);
+  const [formData, setFormData] = useState<FormData>({
+  imie: "",
+  rasa: "",
+  klasa: "",
+  poziom: 1,
+  opis: "",
+  publiczna: true,
+});
 
-  function createCharacter(newCharacter: Postac) {
-    setCharacters(prev => [...prev, newCharacter]);
+function onSubmit(character: Postac) {
+  if (editingCharacter) {
+    setCharacters(prev => prev.map(c => c.id === editingCharacter.id ? { ...character, id: editingCharacter.id } : c));
+    setEditingCharacter(null);
+  } else {
+    setCharacters(prev => [...prev, character]);
   }
+}
+
+
+  function onEdit(editCharacter: Postac) {
+  setEditingCharacter(editCharacter);
+
+  setFormData({
+    imie: editCharacter.imie,
+    rasa: editCharacter.rasa,
+    klasa: editCharacter.klasa,
+    poziom: editCharacter.poziom,
+    opis: editCharacter.opis,
+    publiczna: editCharacter.publiczna
+  });
+}
 
   return (
     <main>
-      <CharacterForm onSubmit={createCharacter}></CharacterForm>
+      <CharacterForm onSubmit={onSubmit} onEdit={onEdit} setFormData={setFormData} formData={formData} editingCharacter={editingCharacter}></CharacterForm>
       {characters && characters.map(c =>
-        <Character {...c}></Character>
+        <Character key={c.id} {...c} onEdit={onEdit} />
       )}
     </main>
   );
