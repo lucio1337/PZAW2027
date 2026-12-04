@@ -10,6 +10,7 @@ interface Postac {
   poziom: number
   opis: string
   publiczna: boolean
+  onDelete: (id: number) => void;
 }
 interface FormData {
   imie: string
@@ -26,7 +27,8 @@ interface CharacterFormProps {
 
 
 
-function Character({ id, imie, rasa, klasa, poziom, opis, publiczna }: Postac) {
+function Character({ id, imie, rasa, klasa, poziom, opis, publiczna , onDelete}: Postac) {
+
   return (
     <section key={id}>
       <h1>Imię: {imie}</h1>
@@ -34,6 +36,7 @@ function Character({ id, imie, rasa, klasa, poziom, opis, publiczna }: Postac) {
       <h3>Poziom: {poziom}</h3>
       <h4>Opis: {opis}</h4>
       <h4>Publiczna postać: {publiczna == true ? "tak" : "nie"}</h4>
+      <button onClick={()=>onDelete(id)}>Usuń postać</button>
     </section>
   );
 }
@@ -114,6 +117,9 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
     const newCharacter: Postac = {
       id: Date.now(),
       ...formData,
+      onDelete(id){
+
+      }
     };
     onSubmit(newCharacter);
     console.log("Formularz poprawny!")
@@ -133,14 +139,14 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
   return (
     <form action="" onSubmit={handleSubmit}>
       <label htmlFor="imie">Imię:</label>
-      <input value={formData.imie} onChange={handleChange} type="text" id="imie" name="imie" placeholder="Imię postaci" />
+      <input style={{backgroundColor: errors?.imie ?'red' : 'white'}} value={formData.imie} onChange={handleChange} type="text" id="imie" name="imie" placeholder="Imię postaci" />
       {errors?.imie && (
         <p className="error">
           {errors.imie}
         </p>
       )}
       <label htmlFor="rasa">Rasa:</label>
-      <select value={formData.rasa} onChange={handleChange} name="rasa" id="rasa">
+      <select value={formData.rasa} style={{backgroundColor: errors?.rasa ?'red' : 'white'}} onChange={handleChange} name="rasa" id="rasa">
         <option value=""></option>
         <option value="Człowiek">Człowiek</option>
         <option value="Elf">Elf</option>
@@ -153,7 +159,7 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
         </p>
       )}
       <label htmlFor="klasa">Klasa:</label>
-      <select value={formData.klasa} onChange={handleChange} name="klasa" id="klasa">
+      <select value={formData.klasa} style={{backgroundColor: errors?.klasa ?'red' : 'white'}} onChange={handleChange} name="klasa" id="klasa">
         <option value=""></option>
         <option value="Wojownik">Wojownik</option>
         <option value="Mag">Mag</option>
@@ -165,14 +171,14 @@ function CharacterForm({ onSubmit }: CharacterFormProps) {
         </p>
       )}
       <label htmlFor="poziom">Poziom:</label>
-      <input value={formData.poziom} onChange={handleChange} type="number" name="poziom" id="poziom" />
+      <input value={formData.poziom} style={{backgroundColor: errors?.poziom ?'red' : 'white'}} onChange={handleChange} type="number" name="poziom" id="poziom" />
       {errors?.poziom && (
         <p className="error">
           {errors.poziom}
         </p>
       )}
       <label htmlFor="opis">Opis:</label>
-      <textarea value={formData.opis} onChange={handleChange} name="opis" id="opis">
+      <textarea value={formData.opis} style={{backgroundColor: errors?.opis ?'red' : 'white'}} onChange={handleChange} name="opis" id="opis">
 
       </textarea>
       <p>{iloscZnakow+"/200"}</p>
@@ -200,11 +206,15 @@ function App() {
     setCharacters(prev => [...prev, newCharacter]);
   }
 
+  function deleteCharacter(id: number){
+    setCharacters(prev => prev.filter(p=> p.id!=id))
+  }
+
   return (
     <main>
       <CharacterForm onSubmit={createCharacter}></CharacterForm>
       {characters && characters.map(c =>
-        <Character {...c}></Character>
+        <Character {...c} onDelete={deleteCharacter}></Character>
       )}
     </main>
   );
