@@ -6,7 +6,6 @@ const initialGuests = [
   {
     id: 1,
     name: "Anna Kowalska",
-    initials: "AK",
     email: "anna@example.com",
     phone: "+48501123456",
     ticketType: "standard",
@@ -14,7 +13,6 @@ const initialGuests = [
   {
     id: 2,
     name: "Jan Nowak",
-    initials: "JN",
     email: "jan@example.com",
     phone: "+48602123456",
     ticketType: "vip",
@@ -22,7 +20,6 @@ const initialGuests = [
   {
     id: 3,
     name: "Maria Wiśniewska",
-    initials: "MW",
     email: "maria@example.com",
     phone: "+48603123456",
     ticketType: "student",
@@ -31,7 +28,6 @@ const initialGuests = [
 
 interface Guest {
   id: number
-  initials: string
   name: string
   email: string
   phone: string
@@ -49,9 +45,12 @@ interface GuestFormProps {
   onSubmit: (guest: Guest) => void;
 }
 
-function GuestItem({ id, initials, name, email, phone, ticketType }: Guest) {
+function GuestItem({ id, name, email, phone, ticketType }: Guest) {
 
-
+  let initials = "";
+    let spaceIndex = name.indexOf(" ");
+    initials += name[0];
+    initials += name[spaceIndex + 1];
 
   return (
     <article className="list-group-item px-0 py-3">
@@ -152,13 +151,6 @@ function GuestForm({ onSubmit }: GuestFormProps) {
     }));
   }
 
-  function generateInitials(name: string) {
-    let initials = "";
-    let spaceIndex = name.indexOf(" ");
-    initials += name[0];
-    initials += name[spaceIndex + 1];
-    return initials;
-  }
 
   function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
@@ -174,7 +166,6 @@ function GuestForm({ onSubmit }: GuestFormProps) {
     const newCharacter: Guest = {
       id: Date.now(),
       ...formData,
-      initials: generateInitials(formData.name)
     };
     onSubmit(newCharacter);
     console.log("Formularz poprawny!")
@@ -191,6 +182,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         <input
           type="text"
           className="form-control is-invalid"
+          name='name'
           placeholder="Jan Kowalski"
         />
         <div className="invalid-feedback">
@@ -198,8 +190,40 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         </div>
       </div>
 
-
-      {/* TODO: Registration form */}
+      <div className="mb-3">
+        <label className="form-label">
+          Adres e-mail
+        </label>
+        <input
+        name='email'
+          type="text"
+          className="form-control is-invalid"
+          placeholder="test@sci.edu"
+        />
+      </div>
+      <div className="mb-3">
+        <label className="form-label">
+          Adres e-mail
+        </label>
+        <input
+        name='phoneNo'
+          type="text"
+          className="form-control is-invalid"
+          placeholder="667886231"
+        />
+      </div>
+      <div className="mb-3">
+        <label className="form-label">
+          Rodzaj biletu
+        </label>
+        <select name="ticketType" id="ticketType">
+          <option value="Standard">Standard</option>
+          <option value="Student">Student</option>
+          <option value="VIP">VIP</option>
+          <option value="Premium">Premium</option>
+          <option value="Speaker">Speaker</option>
+        </select>
+      </div>
 
       <button
         type="submit"
@@ -215,6 +239,11 @@ function GuestForm({ onSubmit }: GuestFormProps) {
 function App() {
 
   const [guests, setGuests] = useState<Guest[]>(initialGuests);
+  
+  function createGuest(newGuest: Guest) {
+    setGuests(prev => [...prev, newGuest]);
+  }
+  
   return (
     <>
       {/* <!-- NAVBAR --> */}
@@ -284,7 +313,7 @@ function App() {
               <h2 className="h5 fw-bold mb-3">
                 Dodaj uczestnika
               </h2>
-              {/* <GuestForm></GuestForm> */}
+              <GuestForm onSubmit={createGuest}></GuestForm>
             </section>
           </div>
 
