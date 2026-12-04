@@ -142,14 +142,14 @@ function CharacterForm({ onSubmit, editingCharacter, formData, setFormData }: Ch
   return (
     <form action="" onSubmit={handleSubmit}>
       <label htmlFor="imie">Imię:</label>
-      <input value={formData.imie} onChange={handleChange} type="text" id="imie" name="imie" placeholder="Imię postaci" />
+      <input value={formData.imie} style={{backgroundColor: errors?.imie ?'red' : 'white'}} onChange={handleChange} type="text" id="imie" name="imie" placeholder="Imię postaci" />
       {errors?.imie && (
         <p className="error">
           {errors.imie}
         </p>
       )}
       <label htmlFor="rasa">Rasa:</label>
-      <select value={formData.rasa} onChange={handleChange} name="rasa" id="rasa">
+      <select value={formData.rasa} style={{backgroundColor: errors?.rasa ?'red' : 'white'}} onChange={handleChange} name="rasa" id="rasa">
         <option value=""></option>
         <option value="Człowiek">Człowiek</option>
         <option value="Elf">Elf</option>
@@ -162,7 +162,7 @@ function CharacterForm({ onSubmit, editingCharacter, formData, setFormData }: Ch
         </p>
       )}
       <label htmlFor="klasa">Klasa:</label>
-      <select value={formData.klasa} onChange={handleChange} name="klasa" id="klasa">
+      <select value={formData.klasa} style={{backgroundColor: errors?.klasa ?'red' : 'white'}} onChange={handleChange} name="klasa" id="klasa">
         <option value=""></option>
         <option value="Wojownik">Wojownik</option>
         <option value="Mag">Mag</option>
@@ -174,14 +174,14 @@ function CharacterForm({ onSubmit, editingCharacter, formData, setFormData }: Ch
         </p>
       )}
       <label htmlFor="poziom">Poziom:</label>
-      <input value={formData.poziom} onChange={handleChange} type="number" name="poziom" id="poziom" />
+      <input value={formData.poziom} style={{backgroundColor: errors?.poziom ?'red' : 'white'}} onChange={handleChange} type="number" name="poziom" id="poziom" />
       {errors?.poziom && (
         <p className="error">
           {errors.poziom}
         </p>
       )}
       <label htmlFor="opis">Opis:</label>
-      <textarea value={formData.opis} onChange={handleChange} name="opis" id="opis">
+      <textarea value={formData.opis} style={{backgroundColor: errors?.opis ?'red' : 'white'}} onChange={handleChange} name="opis" id="opis">
 
       </textarea>
       <p>{iloscZnakow+"/200"}</p>
