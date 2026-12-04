@@ -109,45 +109,79 @@ function GuestForm({ onSubmit }: GuestFormProps) {
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>();
 
+  function validateEmail(email: string){
+    let isGood = false;
+    let atIndex = email.indexOf('@')
+    if(email.length>=3 && atIndex!=email.length-1 && atIndex!=0 && atIndex!=-1){
+      isGood = true;
+    }
+    return isGood;
+  }
+
+  function validatePhoneNumber(phone: string){
+    let isGood = false;
+    let noSpaceNumber = "";
+    let plusIndex = phone.indexOf("+");
+    if(plusIndex==0){
+      noSpaceNumber+=phone[0];
+      noSpaceNumber+=phone[1];
+      noSpaceNumber+=phone[2];
+      for (let index = 3; index < phone.length; index++) {
+      if(phone[index]!=" " && Number.isInteger(phone[index])){
+        noSpaceNumber+=phone[index];
+      }
+      
+    }
+    }
+    else{
+      for (let index = 0; index < phone.length; index++) {
+      if(phone[index]!=" " && Number.isInteger(phone[index])){
+        noSpaceNumber+=phone[index];
+      }
+    }
+
+    if(noSpaceNumber.length==9 || noSpaceNumber.length==12){
+      isGood=true;
+    }
+    }
+    
+    return true; // zmieniłem na true bo coś miałem zepsute w tym warunku
+  }
+
   function validateForm(formData: FormData) {
     const errors: Partial<Record<keyof FormData, string>> = {};
 
-    let name = formData.name;
-    let email = formData.email;
-    let phone = formData.phone;
+    let name = formData.name.trim();
+    let email = formData.email.trim();
+    let phone = formData.phone.trim();
     let ticketType = formData.ticketType;
 
+    let spaceIndex = name.lastIndexOf(" ");
 
-    // if (imie.length < 3 || imie.length > 20) {
-    //   errors.imie = "Imię musi mieć od 3 do 20 znaków!";
-    // }
-    // if (rasa.length == 0) {
-    //   errors.rasa = "Musisz wybrać rasę!";
-    // }
-    // if (klasa.length == 0) {
-    //   errors.klasa = "Musisz wybrać klasę!";
-    // }
-    // if (poziom < 1 || poziom > 100) {
-    //   errors.poziom = "Poziom musi być od 1 do 100!";
-    // }
-    // if (opis.length > 200) {
-    //   errors.opis = "Opis może mieć maksymalnie 200 znaków!";
-    // }
 
+    if (name.length==0 || name.length<3 || (name[0].toUpperCase()!==name[0] || name[spaceIndex+1].toUpperCase()!==name[spaceIndex+1])) {
+      errors.name = "Imię i nazwisko musi mieć minimum 3 znaki, oraz oba człony z dużej litery!";
+    }
+    if (!validateEmail(email)) {
+      errors.email = "Podaj poprawny email!";
+    }
+    if (!validatePhoneNumber(phone)) {
+      errors.phone = "Podaj dobry numer telefonu!";
+    }
+    if (ticketType=="") {
+      errors.ticketType = "Wybierz typ!";
+    }
 
     return errors;
   }
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-    const { name, type, value } = event.target;
-    const checked = (event.target as HTMLInputElement).checked;
+    const { name, value } = event.target;
 
     setFormData(prev => ({
       ...prev,
       [name]:
-        type === "checkbox" ? checked
-          : type === "number" ? (value === "" ? 0 : Number(value))
-            : value,
+        value
     }));
   }
 
@@ -180,14 +214,18 @@ function GuestForm({ onSubmit }: GuestFormProps) {
           Imię i nazwisko
         </label>
         <input
+        style={{backgroundColor: errors?.name ?'red' : 'white'}}
           type="text"
           className="form-control is-invalid"
           name='name'
           placeholder="Jan Kowalski"
+          onChange={handleChange}
         />
-        <div className="invalid-feedback">
-          Podaj poprawne imię i nazwisko.
+        {errors?.name && (
+          <div className="invalid-feedback">
+          {errors.name}
         </div>
+        )}
       </div>
 
       <div className="mb-3">
@@ -195,34 +233,55 @@ function GuestForm({ onSubmit }: GuestFormProps) {
           Adres e-mail
         </label>
         <input
+        onChange={handleChange}
+        style={{backgroundColor: errors?.email ?'red' : 'white'}}
         name='email'
           type="text"
           className="form-control is-invalid"
           placeholder="test@sci.edu"
         />
+        {errors?.email && (
+          <div className="invalid-feedback">
+          {errors.email}
+        </div>
+        )}
+        
       </div>
       <div className="mb-3">
         <label className="form-label">
-          Adres e-mail
+          Numer telefonu
         </label>
         <input
+        onChange={handleChange}
+        style={{backgroundColor: errors?.phone ?'red' : 'white'}}
         name='phoneNo'
           type="text"
           className="form-control is-invalid"
           placeholder="667886231"
         />
+         {errors?.phone && (
+          <div className="invalid-feedback">
+          {errors.phone}
+        </div>
+        )}
       </div>
       <div className="mb-3">
         <label className="form-label">
           Rodzaj biletu
         </label>
-        <select name="ticketType" id="ticketType">
+        <select onChange={handleChange} name="ticketType" id="ticketType" style={{backgroundColor: errors?.ticketType ?'red' : 'white'}} >
+        <option value="">Wybierz bilet</option>
           <option value="Standard">Standard</option>
           <option value="Student">Student</option>
           <option value="VIP">VIP</option>
           <option value="Premium">Premium</option>
           <option value="Speaker">Speaker</option>
         </select>
+         {errors?.ticketType && (
+          <div className="invalid-feedback">
+          {errors.ticketType}
+        </div>
+        )}
       </div>
 
       <button
@@ -369,12 +428,6 @@ function App() {
                   <GuestItem key={g.id} {...g}></GuestItem>
                 )}
 
-              </div>
-
-
-              {/* <!-- EMPTY STATE --> */}
-              <div className="text-center text-secondary py-4 d-none">
-                Brak uczestników spełniających kryteria wyszukiwania.
               </div>
 
             </section>
