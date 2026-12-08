@@ -7,21 +7,21 @@ const initialGuests = [
     id: 1,
     name: "Anna Kowalska",
     email: "anna@example.com",
-    phone: "+48501123456",
+    phoneNo: "+48501123456",
     ticketType: "standard",
   },
   {
     id: 2,
     name: "Jan Nowak",
     email: "jan@example.com",
-    phone: "+48602123456",
+    phoneNo: "+48602123456",
     ticketType: "vip",
   },
   {
     id: 3,
     name: "Maria Wiśniewska",
     email: "maria@example.com",
-    phone: "+48603123456",
+    phoneNo: "+48603123456",
     ticketType: "student",
   },
 ];
@@ -30,14 +30,14 @@ interface Guest {
   id: number
   name: string
   email: string
-  phone: string
+  phoneNo: string
   ticketType: string
 }
 
 interface FormData {
   name: string
   email: string
-  phone: string
+  phoneNo: string
   ticketType: string
 }
 
@@ -45,12 +45,12 @@ interface GuestFormProps {
   onSubmit: (guest: Guest) => void;
 }
 
-function GuestItem({ id, name, email, phone, ticketType }: Guest) {
+function GuestItem({ id, name, email, phoneNo, ticketType }: Guest) {
 
   let initials = "";
-    let spaceIndex = name.indexOf(" ");
-    initials += name[0];
-    initials += name[spaceIndex + 1];
+  let spaceIndex = name.indexOf(" ");
+  initials += name[0];
+  initials += name[spaceIndex + 1];
 
   return (
     <article className="list-group-item px-0 py-3">
@@ -69,7 +69,7 @@ function GuestItem({ id, name, email, phone, ticketType }: Guest) {
             {email}
           </div>
           <div className="small text-secondary">
-            {phone}
+            {phoneNo}
           </div>
         </div>
 
@@ -99,7 +99,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
-    phone: "",
+    phoneNo: "",
     ticketType: ""
   });
 
@@ -109,43 +109,42 @@ function GuestForm({ onSubmit }: GuestFormProps) {
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>();
 
-  function validateEmail(email: string){
+  function validateEmail(email: string) {
     let isGood = false;
     let atIndex = email.indexOf('@')
-    if(email.length>=3 && atIndex!=email.length-1 && atIndex!=0 && atIndex!=-1){
+    if (email.length >= 3 && atIndex != email.length - 1 && atIndex != 0 && atIndex != -1) {
       isGood = true;
     }
     return isGood;
   }
 
-  function validatePhoneNumber(phone: string){
+  function validatePhoneNumber(phone: string) {
     let isGood = false;
     let noSpaceNumber = "";
     let plusIndex = phone.indexOf("+");
-    if(plusIndex==0){
-      noSpaceNumber+=phone[0];
-      noSpaceNumber+=phone[1];
-      noSpaceNumber+=phone[2];
-      for (let index = 3; index < phone.length; index++) {
-      if(phone[index]!=" " && Number.isInteger(phone[index])){
-        noSpaceNumber+=phone[index];
+
+    if (plusIndex == 0) {
+      noSpaceNumber += phone[0];
+      for (let index = 1; index < phone.length; index++) {
+        if (phone[index] != " " && /\d/.test(phone[index])) {
+          noSpaceNumber += phone[index];
+        }
       }
-      
-    }
-    }
-    else{
+      if (noSpaceNumber.length == 12) {
+        isGood = true;
+      }
+    } else {
       for (let index = 0; index < phone.length; index++) {
-      if(phone[index]!=" " && Number.isInteger(phone[index])){
-        noSpaceNumber+=phone[index];
+        if (phone[index] != " " && /\d/.test(phone[index])) {
+          noSpaceNumber += phone[index];
+        }
+      }
+      if (noSpaceNumber.length == 9) {
+        isGood = true;
       }
     }
 
-    if(noSpaceNumber.length==9 || noSpaceNumber.length==12){
-      isGood=true;
-    }
-    }
-    
-    return true; // zmieniłem na true bo coś miałem zepsute w tym warunku
+    return isGood;
   }
 
   function validateForm(formData: FormData) {
@@ -153,22 +152,22 @@ function GuestForm({ onSubmit }: GuestFormProps) {
 
     let name = formData.name.trim();
     let email = formData.email.trim();
-    let phone = formData.phone.trim();
+    let phone = formData.phoneNo.trim();
     let ticketType = formData.ticketType;
 
     let spaceIndex = name.lastIndexOf(" ");
 
 
-    if (name.length==0 || name.length<3 || (name[0].toUpperCase()!==name[0] || name[spaceIndex+1].toUpperCase()!==name[spaceIndex+1])) {
+    if (name.length == 0 || name.length < 3 || (name[0].toUpperCase() !== name[0] || name[spaceIndex + 1].toUpperCase() !== name[spaceIndex + 1])) {
       errors.name = "Imię i nazwisko musi mieć minimum 3 znaki, oraz oba człony z dużej litery!";
     }
     if (!validateEmail(email)) {
       errors.email = "Podaj poprawny email!";
     }
     if (!validatePhoneNumber(phone)) {
-      errors.phone = "Podaj dobry numer telefonu!";
+      errors.phoneNo = "Podaj dobry numer telefonu!";
     }
-    if (ticketType=="") {
+    if (ticketType == "") {
       errors.ticketType = "Wybierz typ!";
     }
 
@@ -214,7 +213,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
           Imię i nazwisko
         </label>
         <input
-        style={{backgroundColor: errors?.name ?'red' : 'white'}}
+          style={{ backgroundColor: errors?.name ? 'red' : 'white' }}
           type="text"
           className="form-control is-invalid"
           name='name'
@@ -223,8 +222,8 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         />
         {errors?.name && (
           <div className="invalid-feedback">
-          {errors.name}
-        </div>
+            {errors.name}
+          </div>
         )}
       </div>
 
@@ -233,54 +232,54 @@ function GuestForm({ onSubmit }: GuestFormProps) {
           Adres e-mail
         </label>
         <input
-        onChange={handleChange}
-        style={{backgroundColor: errors?.email ?'red' : 'white'}}
-        name='email'
+          onChange={handleChange}
+          style={{ backgroundColor: errors?.email ? 'red' : 'white' }}
+          name='email'
           type="text"
           className="form-control is-invalid"
           placeholder="test@sci.edu"
         />
         {errors?.email && (
           <div className="invalid-feedback">
-          {errors.email}
-        </div>
+            {errors.email}
+          </div>
         )}
-        
+
       </div>
       <div className="mb-3">
         <label className="form-label">
           Numer telefonu
         </label>
         <input
-        onChange={handleChange}
-        style={{backgroundColor: errors?.phone ?'red' : 'white'}}
-        name='phoneNo'
+          onChange={handleChange}
+          style={{ backgroundColor: errors?.phoneNo ? 'red' : 'white' }}
+          name='phoneNo'
           type="text"
           className="form-control is-invalid"
           placeholder="667886231"
         />
-         {errors?.phone && (
+        {errors?.phoneNo && (
           <div className="invalid-feedback">
-          {errors.phone}
-        </div>
+            {errors.phoneNo}
+          </div>
         )}
       </div>
       <div className="mb-3">
         <label className="form-label">
           Rodzaj biletu
         </label>
-        <select onChange={handleChange} name="ticketType" id="ticketType" style={{backgroundColor: errors?.ticketType ?'red' : 'white'}} >
-        <option value="">Wybierz bilet</option>
+        <select onChange={handleChange} name="ticketType" id="ticketType" style={{ backgroundColor: errors?.ticketType ? 'red' : 'white' }} >
+          <option value="">Wybierz bilet</option>
           <option value="Standard">Standard</option>
           <option value="Student">Student</option>
           <option value="VIP">VIP</option>
           <option value="Premium">Premium</option>
           <option value="Speaker">Speaker</option>
         </select>
-         {errors?.ticketType && (
+        {errors?.ticketType && (
           <div className="invalid-feedback">
-          {errors.ticketType}
-        </div>
+            {errors.ticketType}
+          </div>
         )}
       </div>
 
@@ -298,11 +297,11 @@ function GuestForm({ onSubmit }: GuestFormProps) {
 function App() {
 
   const [guests, setGuests] = useState<Guest[]>(initialGuests);
-  
+
   function createGuest(newGuest: Guest) {
     setGuests(prev => [...prev, newGuest]);
   }
-  
+
   return (
     <>
       {/* <!-- NAVBAR --> */}
