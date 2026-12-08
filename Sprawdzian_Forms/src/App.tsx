@@ -8,21 +8,21 @@ const initialGuests = [
     name: "Anna Kowalska",
     email: "anna@example.com",
     phoneNo: "+48501123456",
-    ticketType: "standard",
+    ticketType: "Standard",
   },
   {
     id: 2,
     name: "Jan Nowak",
     email: "jan@example.com",
     phoneNo: "+48602123456",
-    ticketType: "vip",
+    ticketType: "VIP",
   },
   {
     id: 3,
     name: "Maria Wiśniewska",
     email: "maria@example.com",
     phoneNo: "+48603123456",
-    ticketType: "student",
+    ticketType: "Student",
   },
 ];
 
@@ -32,6 +32,10 @@ interface Guest {
   email: string
   phoneNo: string
   ticketType: string
+}
+
+interface GuestItemProps extends Guest {
+  onDelete: (id: number) => void;
 }
 
 interface FormData {
@@ -45,7 +49,7 @@ interface GuestFormProps {
   onSubmit: (guest: Guest) => void;
 }
 
-function GuestItem({ id, name, email, phoneNo, ticketType }: Guest) {
+function GuestItem({ id, name, email, phoneNo, ticketType, onDelete }: GuestItemProps) {
 
   let initials = "";
   let spaceIndex = name.indexOf(" ");
@@ -74,13 +78,15 @@ function GuestItem({ id, name, email, phoneNo, ticketType }: Guest) {
         </div>
 
         <div className="text-end">
-          <span className="badge bg-primary">
+          <span className={ticketType=="Standard" ? "badge bg-primary" :
+             ticketType=="Student" ? "badge bg-success" : "badge bg-warning" }>
             {ticketType}
           </span>
           <div className="mt-2">
             <button
               className="btn btn-sm btn-outline-danger"
               type="button"
+              onClick={() => onDelete(id)}
             >
               Usuń
             </button>
@@ -296,11 +302,32 @@ function GuestForm({ onSubmit }: GuestFormProps) {
 
 function App() {
 
+  const initialPlaces = 10;
   const [guests, setGuests] = useState<Guest[]>(initialGuests);
+  const [searchedName, setSearchedName] = useState("");
+  const [ticketFilter, setTicketFilter] = useState("");
+
+  const filteredGuests = guests.filter(g => {
+    const matchesName = g.name.toLowerCase().includes(searchedName.trim().toLowerCase());
+    const matchesTicket = ticketFilter === "" || g.ticketType === ticketFilter;
+
+    return matchesName && matchesTicket;
+  });
+
+
+  const leftPlaces = initialPlaces - guests.length;
+  const registeredGuests = guests.length;
+  const isRegisterClosed = leftPlaces === 0;
 
   function createGuest(newGuest: Guest) {
     setGuests(prev => [...prev, newGuest]);
   }
+
+  function deleteGuest(id: number) {
+    setGuests(prev => prev.filter(p => p.id != id))
+  }
+
+
 
   return (
     <>
@@ -334,7 +361,7 @@ function App() {
                 Zarejestrowani uczestnicy
               </div>
               <div className="display-6 fw-bold">
-                3 <span className="fs-6 text-secondary">/ 10</span>
+                {registeredGuests} <span className="fs-6 text-secondary">/ {initialPlaces}</span>
               </div>
             </div>
           </div>
@@ -345,7 +372,7 @@ function App() {
                 Wolne miejsca
               </div>
               <div className="display-6 fw-bold text-success">
-                7
+                {leftPlaces}
               </div>
             </div>
           </div>
@@ -356,24 +383,35 @@ function App() {
                 Dostępność wydarzenia
               </div>
               <div className="mt-2">
-                <span className="badge bg-success fs-6">
-                  Rejestracja otwarta
+                <span className={isRegisterClosed ? "badge bg-danger fs-6" : "badge bg-success fs-6"} >
+                  {isRegisterClosed ? 'Rejestracja zamknięta' : 'Rejestracja otwarta'}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
+
         <div className="row g-4">
           {/* <!-- REGISTRATION FORM --> */}
-          <div className="col-lg-4">
-            <section className="card shadow-sm p-4">
-              <h2 className="h5 fw-bold mb-3">
-                Dodaj uczestnika
-              </h2>
-              <GuestForm onSubmit={createGuest}></GuestForm>
-            </section>
-          </div>
+          {!isRegisterClosed && (
+            <div className="col-lg-4">
+              <section className="card shadow-sm p-4">
+                <h2 className="h5 fw-bold mb-3">
+                  Dodaj uczestnika
+                </h2>
+                <GuestForm onSubmit={createGuest}></GuestForm>
+              </section>
+            </div>
+          )}
+          {isRegisterClosed && (
+            <div className="col-lg-4">
+              <div className="alert alert-danger text-center">
+                Przepraszamy, wszystkie miejsca zostały już zajęte!
+              </div>
+            </div>
+          )}
+
 
 
           {/* <!-- GUEST LIST --> */}
@@ -389,17 +427,18 @@ function App() {
                 </h2>
 
                 <span className="badge bg-primary">
-                  3 uczestników
+                  {guests.length} uczestników
                 </span>
 
               </div>
 
 
               {/* <!-- SEARCH AND FILTER --> */}
-              {/* <div className="row g-2 mb-4">
+              <div className="row g-2 mb-4">
 
                 <div className="col-md-7">
                   <input
+                    onChange={(e) => setSearchedName(e.target.value)}
                     type="text"
                     className="form-control"
                     placeholder="Szukaj uczestnika..."
@@ -407,27 +446,33 @@ function App() {
                 </div>
 
                 <div className="col-md-5">
-                  <select className="form-select">
-                    <option>Wszystkie bilety</option>
-                    <option>Standard</option>
-                    <option>Student</option>
-                    <option>VIP</option>
-                    <option>Premium</option>
-                    <option>Speaker</option>
+                  <select style={{ width: '20%' }} className="form-control" onChange={(e) => setTicketFilter(e.target.value)}>
+                    <option value="">Wszystkie bilety</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Student">Student</option>
+                    <option value="VIP">VIP</option>
+                    <option value="Premium">Premium</option>
+                    <option value="Speaker">Speaker</option>
                   </select>
                 </div>
 
-              </div> */}
+              </div>
 
 
               {/* <!-- GUEST ITEMS --> */}
               <div className="list-group list-group-flush">
-
-                {guests.map(g =>
-                  <GuestItem key={g.id} {...g}></GuestItem>
+                {filteredGuests.length == 0 ? (<div className="col-lg-4">
+                  <div className="alert alert-danger text-center">
+                    Brak uczestników spełniających kryteria wyszukiwania.
+                  </div>
+                </div>) : filteredGuests.map(g =>
+                  <GuestItem key={g.id} {...g} onDelete={deleteGuest}></GuestItem>
                 )}
 
               </div>
+
+
+
 
             </section>
 
