@@ -79,7 +79,9 @@ function GuestItem({ id, name, email, phoneNo, ticketType, onDelete }: GuestItem
 
         <div className="text-end">
           <span className={ticketType=="Standard" ? "badge bg-primary" :
-             ticketType=="Student" ? "badge bg-success" : "badge bg-warning" }>
+             ticketType=="Student" ? "badge bg-success" :
+              ticketType=="Premium" ? "badge bg-dark" : 
+              ticketType=="Speaker" ? "badge bg-info" : "badge bg-warning"}>
             {ticketType}
           </span>
           <div className="mt-2">
