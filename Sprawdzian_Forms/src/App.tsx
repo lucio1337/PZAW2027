@@ -78,10 +78,10 @@ function GuestItem({ id, name, email, phoneNo, ticketType, onDelete }: GuestItem
         </div>
 
         <div className="text-end">
-          <span className={ticketType=="Standard" ? "badge bg-primary" :
-             ticketType=="Student" ? "badge bg-success" :
-              ticketType=="Premium" ? "badge bg-dark" : 
-              ticketType=="Speaker" ? "badge bg-info" : "badge bg-warning"}>
+          <span className={ticketType == "Standard" ? "badge bg-primary" :
+            ticketType == "Student" ? "badge bg-success" :
+              ticketType == "Premium" ? "badge bg-dark" :
+                ticketType == "Speaker" ? "badge bg-info" : "badge bg-warning"}>
             {ticketType}
           </span>
           <div className="mt-2">
@@ -104,12 +104,9 @@ function GuestItem({ id, name, email, phoneNo, ticketType, onDelete }: GuestItem
 
 function GuestForm({ onSubmit }: GuestFormProps) {
 
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    phoneNo: "",
-    ticketType: ""
-  });
+  const emptyForm: FormData = { name: "", email: "", phoneNo: "", ticketType: "" };
+
+  const [formData, setFormData] = useState<FormData>(emptyForm);
 
 
 
@@ -158,10 +155,10 @@ function GuestForm({ onSubmit }: GuestFormProps) {
   function validateForm(formData: FormData) {
     const errors: Partial<Record<keyof FormData, string>> = {};
 
-    let name = formData.name.trim();
-    let email = formData.email.trim();
-    let phone = formData.phoneNo.trim();
-    let ticketType = formData.ticketType;
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const phone = formData.phoneNo.trim();
+    const ticketType = formData.ticketType;
 
     let spaceIndex = name.lastIndexOf(" ");
 
@@ -193,9 +190,10 @@ function GuestForm({ onSubmit }: GuestFormProps) {
   }
 
 
+
   function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
-
+    
     const validationErrors = validateForm(formData);
     setErrors(validationErrors);
 
@@ -204,11 +202,18 @@ function GuestForm({ onSubmit }: GuestFormProps) {
       return;
     }
 
-    const newCharacter: Guest = {
+    const cleanPhone = formData.phoneNo.replace(/\s/g, "");
+
+    const newGuest: Guest = {
       id: Date.now(),
-      ...formData,
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phoneNo: cleanPhone.startsWith("+") ? cleanPhone : "+48" + cleanPhone,
+      ticketType: formData.ticketType,
     };
-    onSubmit(newCharacter);
+    onSubmit(newGuest);
+    setFormData(emptyForm);
+    setErrors(undefined);
     console.log("Formularz poprawny!")
   }
 
@@ -222,6 +227,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         </label>
         <input
           style={{ backgroundColor: errors?.name ? 'red' : 'olive' }}
+          value={formData.name}
           type="text"
           className={errors?.name ? "form-control is-invalid" : "form-control"}
           name='name'
@@ -241,6 +247,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         </label>
         <input
           onChange={handleChange}
+          value={formData.email}
           style={{ backgroundColor: errors?.email ? 'red' : 'olive' }}
           name='email'
           type="text"
@@ -260,6 +267,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         </label>
         <input
           onChange={handleChange}
+          value={formData.phoneNo}
           style={{ backgroundColor: errors?.phoneNo ? 'red' : 'olive' }}
           name='phoneNo'
           type="text"
@@ -276,7 +284,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         <label className="form-label">
           Rodzaj biletu
         </label>
-        <select className={errors?.ticketType ? "form-control is-invalid" : "form-control"} onChange={handleChange} name="ticketType" id="ticketType" style={{ backgroundColor: errors?.ticketType ? 'red' : 'olive' }} >
+        <select value={formData.ticketType} className={errors?.ticketType ? "form-control is-invalid" : "form-control"} onChange={handleChange} name="ticketType" id="ticketType" style={{ backgroundColor: errors?.ticketType ? 'red' : 'olive' }} >
           <option value="">Wybierz bilet</option>
           <option value="Standard">Standard</option>
           <option value="Student">Student</option>
@@ -323,6 +331,7 @@ function App() {
 
   function createGuest(newGuest: Guest) {
     setGuests(prev => [...prev, newGuest]);
+
   }
 
   function deleteGuest(id: number) {
