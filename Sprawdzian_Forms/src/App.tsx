@@ -213,9 +213,9 @@ function GuestForm({ onSubmit }: GuestFormProps) {
           Imię i nazwisko
         </label>
         <input
-          style={{ backgroundColor: errors?.name ? 'red' : 'white' }}
+          style={{ backgroundColor: errors?.name ? 'red' : 'olive' }}
           type="text"
-          className="form-control is-invalid"
+          className={errors?.name ? "form-control is-invalid" : "form-control"}
           name='name'
           placeholder="Jan Kowalski"
           onChange={handleChange}
@@ -233,10 +233,10 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         </label>
         <input
           onChange={handleChange}
-          style={{ backgroundColor: errors?.email ? 'red' : 'white' }}
+          style={{ backgroundColor: errors?.email ? 'red' : 'olive' }}
           name='email'
           type="text"
-          className="form-control is-invalid"
+          className={errors?.email ? "form-control is-invalid" : "form-control"}
           placeholder="test@sci.edu"
         />
         {errors?.email && (
@@ -252,10 +252,10 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         </label>
         <input
           onChange={handleChange}
-          style={{ backgroundColor: errors?.phoneNo ? 'red' : 'white' }}
+          style={{ backgroundColor: errors?.phoneNo ? 'red' : 'olive' }}
           name='phoneNo'
           type="text"
-          className="form-control is-invalid"
+          className={errors?.phoneNo ? "form-control is-invalid" : "form-control"}
           placeholder="667886231"
         />
         {errors?.phoneNo && (
@@ -268,7 +268,7 @@ function GuestForm({ onSubmit }: GuestFormProps) {
         <label className="form-label">
           Rodzaj biletu
         </label>
-        <select onChange={handleChange} name="ticketType" id="ticketType" style={{ backgroundColor: errors?.ticketType ? 'red' : 'white' }} >
+        <select className={errors?.ticketType ? "form-control is-invalid" : "form-control"} onChange={handleChange} name="ticketType" id="ticketType" style={{ backgroundColor: errors?.ticketType ? 'red' : 'olive' }} >
           <option value="">Wybierz bilet</option>
           <option value="Standard">Standard</option>
           <option value="Student">Student</option>
